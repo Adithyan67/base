@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Adi's VDAY</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      background: white;
+      padding: 60px;
+      border-radius: 30px;
+      text-align: center;
+      width: 420px;
+      max-width: 90%;
+      min-height: 350px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emoji {
+      font-size: 70px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+
+    input {
+      padding: 12px;
+      width: 80%;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 14px 34px;
+      border-radius: 40px;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .yes {
+      background: #ff4d6d;
+      color: white;
+      transition: transform 0.2s ease;
+    }
+
+    .yes:hover {
+      transform: scale(1.15);
+    }
+
+    .no {
+      background: #e5e5e5;
+      position: absolute;
+      animation: shake 0.4s infinite;
+    }
+
+    @keyframes shake {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(2deg); }
+      50% { transform: rotate(0deg); }
+      75% { transform: rotate(-2deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .msg {
+      margin-top: 20px;
+      font-size: 15px;
+      color: #ff4d6d;
+      min-height: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card" id="card">
+    <div class="emoji">💌</div>
+    <h2>What’s your name?</h2>
+
+    <input type="text" id="nameInput" placeholder="Type your name..." />
+    <br>
+    <button class="yes" onclick="submitName()">Continue 💖</button>
+  </div>
+
+  <!-- Romantic music -->
+  <audio id="music" preload="auto">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    let userName = "";
+    const music = document.getElementById("music");
+
+    function submitName() {
+      const name = document.getElementById("nameInput").value.trim();
+      if (!name) {
+        alert("Please enter your name 😌");
+        return;
+      }
+      userName = name;
+
+      document.getElementById("card").innerHTML = `
+        <div class="emoji">🐣💘</div>
+        <h2>${userName}, will you be Adi's Valentine?</h2>
+
+        <button class="yes" onclick="yesClicked()">Yes 💖</button>
+        <button class="no" id="noBtn">No 🙄</button>
+
+        <div class="msg" id="msg"></div>
+      `;
+
+      setupNoButton();
+    }
+
+    function setupNoButton() {
+      const noBtn = document.getElementById("noBtn");
+      const msg = document.getElementById("msg");
+
+      const messages = [
+        "Nice try 😏",
+        "Nope nope 😜",
+        "Still no 😌",
+        "You’re adorable but… no 😆",
+        "Just click Yes already 💖"
+      ];
+
+      function moveNo() {
+        const card = document.getElementById("card");
+        const x = Math.random() * (card.offsetWidth - 120);
+        const y = Math.random() * (card.offsetHeight - 120);
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+        msg.innerText = messages[Math.floor(Math.random() * messages.length)];
+      }
+
+      noBtn.addEventListener("mouseover", moveNo);
+      noBtn.addEventListener("touchstart", moveNo);
+    }
+
+    function yesClicked() {
+      music.volume = 0.4;
+      music.currentTime = 0;
+      music.play();
+
+      // Send data to Formspree
+      const data = {
+        name: userName,
+        response: "YES",
+        page: "Adi Valentine",
+        time: new Date().toLocaleString()
+      };
+
+      fetch("https://formspree.io/f/xpqlweyr", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(data)
+      }).catch(err => console.log(err));
+
+      // Show success message
+      document.getElementById("card").innerHTML = `
+        <div class="emoji">🥰🌹</div>
+        <h2>YAYYY 💖</h2>
+        <p style="font-size:18px;">
+          You just made Adi very happy 💕<br><br>
+          Can’t wait to celebrate with you 😘
+        </p>
+      `;
+    }
+  </script>
+
+</body>
+</html>
